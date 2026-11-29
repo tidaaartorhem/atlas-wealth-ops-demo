@@ -12,14 +12,18 @@ All data is synthetic: fictional people, clients and securities. Not an official
 - Presenter tools: title and closing slides, captions, spotlight, Business/Technical views, speaker notes
 
 ## Live AI with an open-source model
-Scenes 3 and 9 and "Ask Atlas" can run live on any OpenAI-compatible model server, e.g. Ollama:
+Scenes 3 and 9 and "Ask Atlas" can run on a live open-source model. Click **Live AI** and pick an engine:
 
-```bash
-ollama pull qwen2.5:7b
-OLLAMA_ORIGINS="*" ollama serve
-```
+1. **Built-in open-source model (default)**: runs in the browser via [WebLLM](https://github.com/mlc-ai/web-llm). No server or account. Choose Qwen2.5 3B, Qwen2.5 1.5B or Llama 3.2 3B; it downloads once (about 1–2 GB), is cached, then works offline. Needs Chrome or Edge with WebGPU. Load it before presenting.
+2. **Open-source model server**: any OpenAI-compatible endpoint on your machine, e.g. Ollama:
 
-Open the demo, click **Live AI**, choose **Open-source model**, test the connection and turn it on. If the model is unavailable, the scripted version runs instead.
+   ```bash
+   ollama pull qwen2.5:7b
+   OLLAMA_ORIGINS="*" ollama serve
+   ```
+3. **Claude**: only inside the claude.ai-hosted version.
+
+If a model fails or gets stuck, the scripted version runs instead.
 
 ## Keys
 `Space` play/pause · `→`/`←` step/back · `1`–`9`, `0` jump to scenes · `I` inspector · `B` audience · `C` captions · `S` spotlight · `L` live AI · `N` notes · `T` title slide
