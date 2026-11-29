@@ -33,4 +33,4 @@ Scenes 3 and 9 and "Ask Atlas" can run on a live open-source model. Click **Live
 If a model fails or gets stuck, the scripted version runs instead.
 
 ## Keys
-`Space` play/pause · `→`/`←` step/back · `1`–`6` jump to steps · `I` inspector · `B` audience · `C` captions · `S` spotlight · `L` live AI · `N` notes · `T` title slide
+`Space` play, pause or continue · `G` guided pauses on/off · `→`/`←` step/back · `1`–`6` jump to steps · `I` inspector · `B` audience · `C` captions · `S` spotlight · `L` live AI · `N` notes · `T` title slide

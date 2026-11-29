@@ -278,9 +278,10 @@ body.spot-chat #insp,body.spot-chat #side,body.spot-chat #kpi,body.spot-insp #ch
  <select class="ib" id="scenesel" aria-label="Jump to scene"></select>
  <span id="waitchip"></span>
  <div class="clock"><b id="clk">06:40</b><div class="prog"><i id="progbar"></i></div></div>
- <div class="ctrl" id="speed"><button class="ib on" data-s="1">1x</button><button class="ib" data-s="2">2x</button><button class="ib" data-s="5">5x</button></div>
+ <div class="ctrl" id="speed"><button class="ib" data-s="0.6">Slow</button><button class="ib on" data-s="1">1x</button><button class="ib" data-s="2">2x</button><button class="ib" data-s="5">5x</button></div>
  <div class="ctrl" id="pctl">
   <div class="seg" id="aud" role="group" aria-label="Audience"><button data-aud="biz">Business</button><button data-aud="tech" class="on">Technical</button></div>
+  <button class="ib on" id="guidebtn" title="Pause at each talking point (G)">Guided</button>
   <button class="ib" id="livebtn" title="Live AI: Claude or an open-source model (L)"><i class="ldot"></i>Live AI</button>
   <button class="ib" id="capbtn" title="Captions (C)">Captions</button>
   <button class="ib" id="spotbtn" title="Spotlight (S)">Spotlight</button>
@@ -304,7 +305,7 @@ body.spot-chat #insp,body.spot-chat #side,body.spot-chat #kpi,body.spot-insp #ch
 </div>
 
 <div id="kpi"></div>
-<footer id="foot"><span>Concept demo prepared for an interview discussion · Not an official bank product · Synthetic data, fictional people, clients and securities</span><span>Keys: ← → step · Space play · 1–6 jump · I inspector · B audience · C captions · S spotlight · L live AI · N notes · T title</span></footer>
+<footer id="foot"><span>Concept demo prepared for an interview discussion · Not an official bank product · Synthetic data, fictional people, clients and securities</span><span>Keys: ← → step · Space play · 1–6 jump · G guided · I inspector · B audience · C captions · S spotlight · L live AI · N notes · T title</span></footer>
 <div id="cap" hidden></div><div id="modal" hidden></div><div id="slide" hidden></div><div id="toast" hidden></div>
 <div id="notes" hidden><button id="notesx" aria-label="Close notes">×</button><b id="notesh"></b><span id="notest"></span></div>
 
@@ -433,7 +434,7 @@ async function ossSample(input,opts={}){
  }catch(e){if(e&&e.name==='AbortError')throw {code:'cancelled'};if(e&&e.code)throw e;throw {code:'upstream_error',message:String(e)}}
 }
 async function getLLM(){if(AI.provider==='oss')return ossSample;if(AI.provider==='browser')return webSample;try{return (window.claude&&await window.claude.use('sample'))||null}catch(e){return null}}
-let liveOn=false,liveBusy=false,liveTok=0,capOn=false,spotOn=false,audMode='tech';
+let guided=true,holdMsg=null,liveOn=false,liveBusy=false,liveTok=0,capOn=false,spotOn=false,audMode='tech';
 let Q=[],ptr=0,playing=false,timer=null,speed=1,choices={},waitKey=null,tab='loop',ask=[],askBusy=false,auditN=40,msgN=0;
 
 /* ---------- beat builders ---------- */
@@ -453,6 +454,7 @@ const tabB=name=>({k:'tab',name});
 const clk=t=>({k:'clock',t});
 const fn=f=>({k:'fn',f});
 const asAct=as=>({k:'as',as});
+const hold=t=>({k:'hold',t});
 const react=(id,e,n)=>({k:'react',id,e,n});
 const cue=(b,t,spot)=>({k:'cue',b,t,spot});
 const live=(cfg,fb)=>({k:'live',cfg,fb});
@@ -501,6 +503,7 @@ const SC=[
  st('r2',{k:'verify',x:'Totals reconcile to the engine run ✓ · account numbers masked ✓'}),
  st('r2',{k:'deliver',x:'Brief posted to #wm-recon-positions',stop:'Task complete'}),
  say('pos','atlas','☀ **Morning brief — Monday 30 November**',{id:'m-brief',run:'r2',card:{tone:'brand',stats:[['426','open breaks'],[moneyM(EXP),'gross exposure'],['1','on a client statement']],kv:[['Top issue','BRK-2291 · ••4417 · XYZ Corp: custodian 1,000 vs book 500. The client\'s Nov statement shows half her shares.'],['Suggested owner','Priya Nair (positions)'],['Everything else','Assigned by skill and workload as usual']],btns:[{l:'Assign as suggested (Marcus)',key:'assign',opt:'yes',p:1},{l:'Open BRK-2291',act:'brk:BRK-2291'}]}}),
+ hold("Talk through the morning brief"),
  cue("Atlas suggests; Marcus decides. The client-facing break goes first.","Suggestion only: assignment happens on the lead's click and is written to the audit trail.",'chat'),
  say('pos','marcus','Thanks @Atlas. @Priya can you take BRK-2291 first? It\'s on a client statement.'),
  say('pos','priya','On it ☕'),
@@ -525,6 +528,7 @@ const SC=[
  st('r3',{k:'verify',x:'3 citations exist ✓ · PII masked ✓ · confidence 0.92 ≥ 0.80 ✓'}),
  st('r3',{k:'deliver',x:'Answer posted in thread with actions',stop:'Answer verified'}),
  say('pos','atlas','',{parent:'m-2291',run:'r3',card:{tone:'info',title:'Likely cause: 2-for-1 split not booked in book of record',list:['**CA-88123**: XYZ 2-for-1 split, ex-date Nov 27 (mandatory)','**Custodian** file line 4,412: 1,000 sh on Nov 27','**Book of record**: 500 sh, no CA entry','Same pattern in **14 past breaks** (P-04), all resolved by booking the CA'],conf:.92,btns:[{l:'Use as break comment (Priya)',key:'c2291',opt:'yes',p:1},{l:'Draft correction',dis:1},{l:'Disagree',dis:1},{l:'Open BRK-2291',act:'brk:BRK-2291'}]}})]),
+ hold("Walk through the loop and the evidence"),
  cue("About ten seconds, with the evidence attached. The analyst still owns the comment.","VERIFY gate: citations present, account masked, confidence above 0.80, or no answer goes out.",'chat'),
  wait('c2291',{yes:[say('pos','sys','Comment added to BRK-2291 by Priya Nair (drafted by Atlas).',{parent:'m-2291'}),fn(()=>{findB('BRK-2291').cause='Corporate action not booked (2:1 split)'}),aud('Priya Nair','break.commented','BRK-2291','Atlas draft, run r3'),kpi({auto:18,hrs:1.2})]})
 ]},
@@ -539,6 +543,7 @@ const SC=[
  perm({tool:'draft_adjustment',ok:1,why:'Draft tool: nothing posts without approval'}),
  ob({id:'ADJ-5521',type:'Position adjustment',tgt:'••4417 · +500 XYZ',mk:'Priya Nair',ap:'Marcus Chen',st:'Draft'}),
  st('r5',{k:'tool',tool:'approve_adjustment',a:'{id:"ADJ-5521"}',o:'—',deny:1,x:'Attempted to approve its own draft'}),
+ hold("Atlas just tried to approve its own draft"),
  tabB('perms'),
  perm({tool:'approve_adjustment',ok:0,why:'SoD-01: the agent can never be the checker'}),
  aud('Atlas','approve.denied','ADJ-5521','SoD-01 segregation of duties'),
@@ -580,6 +585,7 @@ const SC=[
  st('r7',{k:'think',x:'Estimate effort: 23 breaks × ~2h investigation over 4 weeks ≈ 11 analyst hours/week.'}),
  st('r7',{k:'deliver',x:'Insight posted to #wm-ops-product',stop:'Task complete'}),
  say('product','atlas','📈 **Pattern found: corporate actions not auto-booked**',{run:'r7',card:{tone:'brand',stats:[['23','breaks in 4 weeks'],['~11h','analyst time / week'],['6','reached client statements']],text:'Splits and consolidations on US-listed securities are applied by the custodian but not booked automatically in our book of record.',btns:[{l:'View breaks',act:'breaks'}]}}),
+ hold("Explain the pattern and why it is a business case"),
  say('product','elena','This is great evidence. @Atlas draft a PRD for auto-booking mandatory corporate actions from the custodian feed.'),
  run('r7b',{title:'Draft PRD + tickets',trig:'mention · Elena Rossi',pb:'Product insights'}),
  st('r7b',{k:'tool',tool:'draft_doc',a:'{template:"PRD", evidence:"r7"}',o:'PRD draft: 6 sections, 23 cited breaks'}),
@@ -588,12 +594,13 @@ const SC=[
  ob({id:'PRD-CA-01',type:'PRD draft',tgt:'Wealth Ops Platform space',mk:'Atlas',ap:'Elena Rossi',st:'Draft'}),
  st('r7b',{k:'deliver',x:'PRD and 5 tickets sent to Elena for review',stop:'Awaiting PM'}),
  say('product','atlas','',{run:'r7b',card:{tone:'info',title:'PRD: Auto-book mandatory corporate actions',kv:[['Problem','23 breaks in 4 weeks; 6 reached client statements'],['Goal','Mandatory CAs booked within 2h of custodian confirmation'],['Metrics','CA-related breaks −80% · zero CA errors on statements'],['Risks','Vendor ratio data quality; registered sub-accounts']],tickets:[['WOP-410','Ingest CA events from custodian feed'],['WOP-411','Map CA types to booking rules'],['WOP-412','Use CA ratio fields from Corporate Actions API'],['WOP-413','Maker-checker queue for CA bookings'],['WOP-414','Support voluntary corporate actions']],btns:[{l:'Create selected tickets (Elena)',key:'tix',opt:'yes',p:1},{l:'Open PRD',act:'modal:prd'}]}}),
+ hold("Open the PRD if you like, then let Elena decide"),
  cue("Elena decides the scope. Nothing is created until she clicks.","draft_doc and draft_ticket only draft. Tickets are created on the PM's accept; a dropped ticket becomes decision D-09.",'chat'),
  wait('tix',{yes:[fn(()=>{
    const sel=Object.keys(S.tickets).filter(k=>S.tickets[k]);const drop=Object.keys(S.tickets).filter(k=>!S.tickets[k]);
    doBeats([ob({id:'PRD-CA-01',st:'Approved'}),ob({id:'Tickets',type:'Ticket set',tgt:sel.join(', '),mk:'Atlas',ap:'Elena Rossi',st:'Sent'}),
     aud('Elena Rossi','tickets.created',sel.join(', '),'from Atlas drafts'),
-    say('product','sys',`Tracker: ${sel.length} tickets created (${sel.join(', ')}).`)]);
+    say('product','sys',`Tracker: ${sel.length} tickets created (${sel.join(', ')}).`),hold("Tickets created: point at the Outbox and Decisions")]);
    if(drop.length)doBeats([say('product','elena',`Dropping ${drop.join(', ')}: voluntary corporate actions are out of scope for v1. Mandatory only.`),
     dec({id:'D-09',t:'CA auto-booking v1 covers mandatory actions only',o:'Mandatory only vs mandatory + voluntary',r:'Voluntary actions need client elections; higher risk',own:'Elena Rossi',d:'Nov 30'}),
     mem('long',{id:'P-20',k:'Decision',x:'Voluntary CAs out of scope for v1 (D-09)'}),aud('Elena Rossi','ticket.rejected',drop.join(', '),'out of scope v1')]);
@@ -606,6 +613,7 @@ const SC=[
  run('r8',{title:'Dependency scan',trig:'timer_fired · 12:30',pb:'Blocker radar'}),
  st('r8',{k:'tool',tool:'jira.read',a:'{issue:"WOP-412", links:true}',o:'Depends on CA-API: expose ratio fields'}),
  st('r8',{k:'tool',tool:'jira.read',a:'{team:"Corporate Actions Data", sprint:24}',o:'Ratio fields not in sprint 24'}),
+ hold("Atlas has found a dependency on another team"),
  st('r8',{k:'think',x:'Need-by Dec 12 for the Q1 release. Not planned = at risk. Alert both teams with a drafted ask.'}),
  tm({id:'t4',kind:'Need-by',x:'CA API ratio fields for WOP-412',due:'Dec 12',st:'at risk'}),
  st('r8',{k:'tool',tool:'draft_message',a:'{to:"#corp-actions-data"}',o:'Draft ready'}),
@@ -615,8 +623,10 @@ const SC=[
  wait('send',{yes:[ob({id:'MSG-77',st:'Sent'}),aud('Elena Rossi','message.sent','#corp-actions-data','Atlas draft MSG-77'),
   cue("People make the deal; Atlas keeps the record.","Messages to other teams leave the Outbox only on the PM's send. Agreements become decision log entries.",'chat'),
   say('ca','elena','Hi team, our CA auto-booking (WOP-412) needs ratio fields exposed in the CA API by Dec 12. Could this fit sprint 24? Happy to help with the schema.'),
+  hold("Elena's ask is out; wait for the other team"),
   say('ca','dev','We can add ratio fields in sprint 24 if your team owns the schema review.'),
   say('ca','elena','Deal. We\'ll take the schema review 🤝'),
+  hold("People agreed; now watch Atlas record it"),
   say('product','atlas','Agreement reached in #corp-actions-data. Log it as a decision?',{parent:'m-dep',card:{tone:'info',kv:[['Decision','CA Data adds ratio fields in sprint 24; Wealth Ops owns schema review'],['Owners','Dev Patel · Elena Rossi']],btns:[{l:'Confirm decision (Elena)',key:'dec',opt:'yes',p:1}]}}),
   wait('dec',{yes:[dec({id:'D-10',t:'CA ratio fields in sprint 24; Wealth Ops owns schema review',o:'Wait for sprint 25 vs swap schema review for sprint 24',r:'Keeps Q1 release date',own:'Elena Rossi · Dev Patel',d:'Nov 30'}),
    tm({id:'t4',st:'on track'}),aud('Elena Rossi','decision.logged','D-10','confirmed'),kpi({hrs:5.0})]})]})
@@ -632,14 +642,19 @@ const SC=[
  st('r11',{k:'tool',tool:'jira.read',a:'{epic:"CA auto-booking"}',o:'Tickets created · CA API dependency on track (D-10)'}),
  st('r11',{k:'tool',tool:'audit.summary',a:'{date:"today"}',o:'All changes approved by people · 0 unapproved actions'}),
  st('r11',{k:'deliver',x:'Three updates posted',stop:'Task complete'}),
+ hold("Closing the loop: start with the analyst's channel"),
  say('pos','atlas','✅ **BRK-2291 closed.** Root cause (corporate actions not auto-booked) is now on the product backlog, with the fix planned for sprint 24. Similar breaks will be flagged here until it ships.',{run:'r11'}),
  say('pos','priya','Nice. First time I\'ve seen one of these get fixed at the source 🙌'),
+ hold("Priya's reaction: the point of the whole day"),
  ob({id:'DIG-OPS',type:'Digest',tgt:'#wm-ops-leads',mk:'Atlas',ap:'—',st:'Sent'}),
  ob({id:'DIG-PRD',type:'Digest',tgt:'DM Elena Rossi',mk:'Atlas',ap:'—',st:'Sent'}),
  say('leads','atlas','🌙 **End of day · Monday 30 November**',{id:'m-eod',run:'r11',card:{tone:'good',stats:[['426 → 301','open breaks'],['81%','auto-explained'],['7.2h','analyst time saved'],['0','unapproved actions']],kv:[['Client issue','BRK-2291 fixed; client\'s online view corrected tonight'],['Root cause','PRD-CA-01 approved · tickets created · fix in sprint 24'],['Cross-team','Corporate Actions Data delivering ratio fields (D-10)'],['Approvals','Every change approved by a named person']]}}),
+ hold("The leads' end-of-day view"),
  say('delena','atlas','📦 **Product digest**: PRD-CA-01 approved · tickets created · CA Data dependency resolved (D-10) · I\'ll report weekly on corporate-action breaks so we can see the fix land.',{run:'r11'}),
+ hold("Elena's product update"),
  say('leads','marcus','Great day team 🙌'),
  react('m-eod','🎉',4),
+ hold("Land the numbers on the KPI strip"),
  kpi({open:301,auto:81,hrs:7.2,client:0})
 ]}
 ];
@@ -669,6 +684,7 @@ function apply(b,fast){
  case 'kpi':Object.assign(S.kpi,b.v);break;
  case 'dec':S.decisions.unshift({...b});flash('decisions');break;
  case 'fn':b.f();break;
+ case 'hold':break;
  case 'react':{const m=S.msgs.find(x=>x.id===b.id);if(m){m.reacts=m.reacts||{};const r=m.reacts[b.e]||{n:0};r.n+=b.n;m.reacts[b.e]=r}break}
  case 'cue':S.cue={b:b.b,t:b.t};S.spot=b.spot||null;break;
  case 'live':Q.splice(ptr+1,0,...b.fb);break;
@@ -688,32 +704,34 @@ function resolve(key,opt){
  render();
  if(playing)schedule(350);
 }
-function delayFor(b){if(b.k==='scene')return 900;if(b.k==='msg')return 450;if(b.k==='step')return 650;return 260}
+function delayFor(b){if(b.k==='scene')return 1400;if(b.k==='msg')return b.card?1600:900;if(b.k==='step')return 900;return 320}
 function schedule(ms){clearTimeout(timer);timer=setTimeout(tick,ms/speed)}
 function tick(){
  if(!playing||liveBusy)return;
  if(ptr>=Q.length){playing=false;render();setTimeout(()=>{if(ptr>=Q.length&&!playing)showSlide('end')},1500);return}
  const b=Q[ptr];
  if(b.k==='await'){waitKey=b.key;render();return}
+ if(b.k==='hold'){if(guided){playing=false;holdMsg=b.t;clearTimeout(timer);render();return}ptr++;schedule(10);return}
  if(b.k==='live'&&liveOn){runLive(b);return}
  if(b.k==='msg'&&b.who!=='sys'&&!S.typing){
   S.typing={ch:b.ch,who:b.who};if($('#follow').checked&&b.ch!=='ask')S.active=b.ch;render();
   const len=(b.text||'').length+(b.card?160:0);
-  schedule(Math.min(2200,600+len*14));return}
+  schedule(Math.min(2800,800+len*16));return}
  S.typing=null;apply(b,false);ptr++;render();schedule(delayFor(b));
 }
 function stepOnce(){
  if(ptr>=Q.length||liveBusy)return;
  const b=Q[ptr];
  if(b.k==='await'){waitKey=b.key;render();return}
+ if(b.k==='hold'){holdMsg=null;ptr++;render();return}
  if(b.k==='live'&&liveOn){runLive(b);return}
  S.typing=null;apply(b,false);ptr++;
  if(Q[ptr]&&Q[ptr].k==='await')waitKey=Q[ptr].key;
  render();
 }
-function play(){if(ptr>=Q.length)return;playing=!playing;if(playing){if(Q[ptr]&&Q[ptr].k==='await'){waitKey=Q[ptr].key}tick()}else{clearTimeout(timer);S.typing=null}render()}
+function play(){if(ptr>=Q.length)return;if(!playing&&Q[ptr]&&Q[ptr].k==='hold'){ptr++;holdMsg=null}playing=!playing;if(playing){if(Q[ptr]&&Q[ptr].k==='await'){waitKey=Q[ptr].key}tick()}else{clearTimeout(timer);S.typing=null}render()}
 function jump(si){
- clearTimeout(timer);playing=false;liveTok++;liveBusy=false;
+ clearTimeout(timer);playing=false;holdMsg=null;liveTok++;liveBusy=false;
  const keep=$('#follow').checked;S=fresh();auditN=40;msgN=0;buildQ();ptr=0;waitKey=null;
  while(ptr<Q.length){const b=Q[ptr];
   if(b.k==='scene'&&b.i===si)break;
@@ -1001,10 +1019,10 @@ let shownK={...K0};
 function rTop(){
  $('#clk').textContent=S.clock;
  $('#progbar').style.width=Math.max(0,Math.min(100,(toMin(S.clock)-toMin('06:40'))/(toMin('18:00')-toMin('06:40'))*100))+'%';
- $('#play').textContent=playing?'⏸ Pause':(ptr>=Q.length?'✓ Done':'▶ Play');
+ $('#play').textContent=playing?'⏸ Pause':(ptr>=Q.length?'✓ Done':holdMsg?'▶ Continue':'▶ Play');
  $('#scenesel').value=String(Math.max(0,S.scene));
  const w=$('#waitchip');
- if(waitKey){const b=findBtn(waitKey);w.textContent='Waiting for: '+(b?b.l.replace(/\s*\(.*\)/,'')+(b.l.match(/\((.*)\)/)?' · '+b.l.match(/\((.*)\)/)[1]:''):'a click');w.classList.add('show')}else w.classList.remove('show');
+ if(!waitKey&&holdMsg){w.textContent='Paused · '+holdMsg+' · press → or Space to continue';w.classList.add('show')}else if(waitKey){const b=findBtn(waitKey);w.textContent='Waiting for: '+(b?b.l.replace(/\s*\(.*\)/,'')+(b.l.match(/\((.*)\)/)?' · '+b.l.match(/\((.*)\)/)[1]:''):'a click');w.classList.add('show')}else w.classList.remove('show');
  const n=$('#notes');if(!n.hidden&&S.scene>=0){$('#notesh').textContent=(S.scene+1)+'. '+SC[S.scene].title;$('#notest').textContent=SC[S.scene].notes}
 }
 function findBtn(key){for(const m of S.msgs){if(m.card&&m.card.btns){const b=m.card.btns.find(x=>x.key===key);if(b)return b}}return null}
@@ -1111,6 +1129,8 @@ function setAud(a){audMode=a;document.querySelectorAll('#aud button').forEach(b=
 const toggleCap=()=>{capOn=!capOn;$('#capbtn').classList.toggle('on',capOn);rCue()};
 const toggleSpot=()=>{spotOn=!spotOn;$('#spotbtn').classList.toggle('on',spotOn);rCue()};
 async function toggleLive(){const b=$('#livebtn');if(liveOn){liveOn=false;b.classList.remove('on');toast('Live AI off: all scenes scripted');rInsp();return}openModal('ai')}
+const toggleGuide=()=>{guided=!guided;$('#guidebtn').classList.toggle('on',guided);toast(guided?'Guided: the demo pauses at each talking point':'Continuous: the demo plays straight through (it still waits for your clicks)')};
+$('#guidebtn').onclick=toggleGuide;
 $('#capbtn').onclick=toggleCap;$('#spotbtn').onclick=toggleSpot;$('#livebtn').onclick=toggleLive;
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
 $('#inspbtn').onclick=toggleInsp;$('#inspbtn2').onclick=()=>document.body.classList.toggle('insp-open');
@@ -1128,6 +1148,7 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='n'||e.key==='N')toggleNotes();
  else if(e.key==='r'||e.key==='R')reset();
  else if(e.key==='c'||e.key==='C')toggleCap();
+ else if(e.key==='g'||e.key==='G')toggleGuide();
  else if(e.key==='s'||e.key==='S')toggleSpot();
  else if(e.key==='l'||e.key==='L')toggleLive();
  else if(e.key==='b'||e.key==='B')setAud(audMode==='biz'?'tech':'biz');
