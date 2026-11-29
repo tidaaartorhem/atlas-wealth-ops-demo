@@ -7,9 +7,16 @@ An interactive concept demo: one simulated day in a wealth management reconcilia
 All data is synthetic: fictional people, clients and securities. Not an official bank product.
 
 ## What it shows
-- 11 scenes from 06:45 to 17:30: overnight feeds, morning brief, break investigation, human override, maker-checker, advisor assist, pattern-to-product, blocker radar, a prompt-injection fraud attempt, escalation and end-of-day digests
-- Inspector views: agent loop, memory, permissions, outbox, event inbox, timers, audit trail, decisions, breaks, architecture
-- Presenter tools: title and closing slides, captions, spotlight, Business/Technical views, speaker notes
+One problem, followed end to end in six steps, from signal to fix:
+
+1. **A problem surfaces**: overnight files land; Atlas writes the morning brief and flags a break that reached a client statement. The lead assigns it.
+2. **Investigate**: the analyst asks Atlas; it finds the cause (an unbooked 2-for-1 split) with cited evidence.
+3. **Fix it with maker-checker**: Atlas drafts the correction but cannot approve it; the analyst submits and the lead approves.
+4. **Turn it into a product issue**: Atlas finds 23 similar breaks and drafts a PRD and tickets; the product manager sets the scope.
+5. **Unblock the other team**: Atlas spots a cross-team dependency early and drafts the ask; the teams agree and the decision is logged.
+6. **Close the loop**: ops, leads and product each get the update; the break is closed and the root cause is on the roadmap.
+
+Inspector views show how it works: agent loop, memory, permissions, outbox, event inbox, timers, plus audit trail, decisions, breaks and architecture. Presenter tools: title and closing slides, captions, spotlight, Business/Technical views, speaker notes.
 
 ## Live AI with an open-source model
 Scenes 3 and 9 and "Ask Atlas" can run on a live open-source model. Click **Live AI** and pick an engine:
@@ -26,4 +33,4 @@ Scenes 3 and 9 and "Ask Atlas" can run on a live open-source model. Click **Live
 If a model fails or gets stuck, the scripted version runs instead.
 
 ## Keys
-`Space` play/pause · `→`/`←` step/back · `1`–`9`, `0` jump to scenes · `I` inspector · `B` audience · `C` captions · `S` spotlight · `L` live AI · `N` notes · `T` title slide
+`Space` play/pause · `→`/`←` step/back · `1`–`6` jump to steps · `I` inspector · `B` audience · `C` captions · `S` spotlight · `L` live AI · `N` notes · `T` title slide
